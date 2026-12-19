@@ -1,1 +1,100 @@
 # Z-Opus
+
+> 中文版：[README.md](README.md) / English version: [README_en.md](README_en.md)
+
+**一个独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库，只依赖标准 RTL，兼容 FPC 3.2.2 与 Delphi 13（Windows x64 已验证），采用 MIT + BSD-3-Clause 许可。**
+
+## 这个仓库有什么用
+
+- **纯 Pascal 的 CELT-only 编解码**：实现 RFC 6716 的 CELT 子集（config 16–31、固定 48 kHz、mono/stereo、2.5/5/10/20 ms），提供 `TOpusEncoder` / `TOpusDecoder`，可直接编码、解码 Opus 数据包。
+- **Ogg Opus 封装与流式接口**：实现 RFC 7845 的 `.opus` 读写（`OpusHead` / `OpusTags`、分页、CRC-32、pre-skip、EOS 裁剪、`OpusHead.OutputGain`），核心接口基于 `TStream`；另提供 WAV 与 raw PCM 辅助函数。
+- **零框架依赖，复制即用**：只使用 `System`、`SysUtils`、`Classes`、`Math` 等标准 RTL，不依赖 Z 体系或外部 C 库；把 `src\` 连同 `.inc` 数据表整目录复制进工程即可。
+- **双编译器、同一份源码**：FPC 3.2.2 / Lazarus 4.8 与 Delphi 13 共用同一套源码；Windows x64 下两个编译器的库测试均为 1369 passed / 0 failed，并附带正规 Lazarus 设计器演示台。
+- **降低集成成本与 token 开销**：这是一个剥离后的完善组件，源码、接口、验证结论与演示都已就绪；接入新项目或让 AI 继续修改时，不需要重新阅读原有大体系。
+
+### 适用场景
+
+- 只需要 Opus 编码、解码或 `.opus` 读写能力的桌面工具、服务端组件、命令行工具或跨平台项目。
+- 不想引入大型框架、Z 体系基础设施或外部 DLL / C 库的小型工程。
+- 对部署体积、源码可控性、可审计性和 FPC / Delphi 双编译器兼容性敏感的项目。
+- 作为学习 Opus CELT 位流、Ogg 封装或纯 Pascal 编解码实现的参考工程。
+
+如果还需要容器封装、播放、采集、推流、多编解码器或业务能力，本仓库不承担这些职责，应选择更完整的体系，例如 **Z 系 MediaKit**（<https://github.com/PassByYou888/Z-MediaKit>）、**MiniAudio 的 Pascal 移植**（<https://github.com/PassByYou888/MiniAudioPortPascal>）或 **FFmpeg**（<https://ffmpeg.org/>）。Z-Opus 也可以作为这些体系底层的轻量 Opus 基础组件使用。
+
+## 独立组件说明
+
+Z-Opus 原本是 Z 系中深度绑定基础库的 `Z.Opus.*` 组件，使用 `Z.Define.inc`、`Z.Core`、`TCore_Stream` 等框架基础设施。经过 Pascal Unit Rewrite 改名与源码级剥离后，它成为一个独立小项目，可以直接复制、修改、分发并集成到任意 FPC / Delphi 工程中，不依赖也不再引入 Z 体系的任何单元。
+
+## 算法、著作权与专利说明
+
+> 本节不是法律意见。商业使用请结合所在法域咨询专业律师。
+
+- **著作权与许可**：本仓库的原有封装、Ogg 容器实现、Demo 与文档由作者编写，按根目录 [`LICENSE`](LICENSE) 中的 **MIT** 协议发布（Copyright (c) 2026 老张），允许自由使用、修改、分发与商用，但须保留版权与许可声明。`src\` 中明确标注为 **libopus 1.5.2 移植**的 CELT 单元及由其生成的数据表属于 libopus 衍生作品，不能只按 MIT 重新授权，同时受 **BSD-3-Clause** 约束；完整条款、版权声明与专利链接见 [`LICENSE.libopus`](LICENSE.libopus)。BSD-3-Clause 要求源码与二进制再分发均保留版权声明、条件列表和免责声明，且不得以 Internet Society、IETF、IETF Trust 或具体贡献者名义为衍生品背书。
+- **格式与实现**：实现对象是公开标准 **RFC 6716**（Opus 编解码）与 **RFC 7845**（Ogg Opus 封装）。本仓库只实现 CELT-only 子集，不实现 SILK / hybrid 模式，不提供 C API/ABI，也不链接 libopus 或其他 C 库；但 `src\` 的 CELT 代码与数据表是 libopus 1.5.2 的 Pascal 移植/生成衍生内容，须遵守前述 BSD-3-Clause。
+- **算法**：Opus 涉及的数学与工程方法本身是公开的；著作权通常保护具体代码表达、静态表与生成数据，不延及抽象算法、数学公式或格式思想，不同法域的具体认定不同。本仓库的移植代码与数据表不是公有领域。
+- **专利**：Opus 设计为免版税开放标准；官方许可说明指出，覆盖 Opus 所需的相关专利由 Xiph.Org、Microsoft、Broadcom 等以开放源码兼容、免版税的条款提供，许可自动授予，并带有防御性终止条件（对 Opus 使用者发起专利诉讼可能导致相关许可终止），详见 <https://opus-codec.org/license/> 与 [`LICENSE.libopus`](LICENSE.libopus) 中的 IETF IPR 链接。专利具有地域性和时效性，作者无法对任何国家或地区的专利状况作保证；计划大规模商业分发、硬件嵌入或进入专利活跃市场时，请自行检索专利或寻求法律意见。
+- **名称与标识**：`Z-Opus` 用于表明这是一个独立实现，不代表 Xiph.Org、IETF、Mozilla、libopus 或任何标准组织的官方认证、赞助或背书，请勿以官方实现的名义宣传。
+- **无担保**：本项目按“现状”提供，不提供任何明示或暗示担保，使用风险由使用者自行承担，详见 [`LICENSE`](LICENSE)。
+
+## 仓库结构与使用
+
+```text
+src/                 核心源码：Opus.Types.pas、Opus.pas、Opus.Ogg.pas、内部 CELT 单元与 .inc 数据表
+demo/                Pascal Make 脚本与 Lazarus 演示台
+  pmmake.pms         工程生成脚本（discover，自动管理 .lpi / .dproj）
+  OpusDemoCommon.pas 演示公共辅助
+  OpusStudio/        LCL 正规窗体工程（.lpr + .pas + .lfm + .lpi）
+README.md            中文说明
+README_en.md         英文说明
+LICENSE              MIT 许可证（原有封装、Demo 与文档）
+LICENSE.libopus      libopus 1.5.2 的 BSD-3-Clause 与专利链接
+.gitignore           构建产物与中间文件忽略规则
+```
+
+**最小使用方式**：把 `src\` 整目录加入搜索路径（不要把 `.pas` 与 `.inc` 数据表拆开）。Lazarus 在工程的 Other Unit Files 中填相对路径（演示工程为 `..\..\src`），或命令行加 `-Fusrc`；Delphi 按作者习惯把 `src\` 的相对路径加入 IDE 全局 Library Path，不写进 `.dproj`。公共入口是 `Opus.Types.pas`、`Opus.pas`、`Opus.Ogg.pas`：
+
+```pascal
+uses
+  Opus.Types, Opus, Opus.Ogg;
+
+Enc := TOpusEncoder.Create(48000, 2, 64000); // 48 kHz, stereo, 64 kbps
+Enc.FrameSamples := 960;                     // 20 ms; 也可为 120 / 240 / 480
+PacketLen := Enc.Encode(InPcm, Packet);
+Got := Dec.Decode(@Packet[0], PacketLen, OutPcm);
+```
+
+`TOpusEncoder.Create` / `TOpusDecoder.Create` 只接受 48 kHz 和单/双声道，非法参数抛出 `EOpusException`。Ogg 文件读写使用 `SaveOggOpusFile` / `LoadOggOpusFile`，流式读写使用 `OggOpusEncodeStream` / `TOpusOggReader.DecodeAll`，WAV 与 raw PCM 辅助函数同时提供 `TStream` 和 `TFileStream` 包装。
+
+**构建与演示**：仓库提供 `demo\OpusStudio` 演示台，UI 定义在 `OpusStudio_Frm.lfm`，代码不创建控件，按钮和日志框使用 anchor 随窗口缩放。工程文件由 **pascal make（pmmake，工具仓库 <https://github.com/PassByYou888/Z-PasMake>）** 管理，`demo\pmmake.pms` 使用 `discover` 自动发现 `.lpr` / `.dpr`，写入或矫正旁边的 `.lpi` / `.dproj`，所有路径都是相对路径；`emitpaths = off` 保证 Delphi 工程不携带 `DCC_UnitSearchPath`，库路径由全局设置提供。当前仓库只有 Lazarus 的 `.lpr`，因此只生成 `OpusStudio.lpi`；以后加入 `.dpr` 会自动生成对应 `.dproj`。常用命令（在仓库根目录执行，只给相对路径）：
+
+```text
+pmmake demo\pmmake.pms                        # 生成/矫正工程文件
+pmmake demo\pmmake.pms --build --mode=Release # 生成并用 lazbuild 构建 Release
+pmmake demo\pmmake.pms --build --mode=Debug --rebuild
+lazbuild demo\OpusStudio\OpusStudio.lpi       # 直接用 lazbuild 构建演示台
+```
+
+可执行文件输出到 `demo\Binary\OpusStudio.exe`，中间文件输出到 `demo\Temp\dcu\OpusStudio`。演示台支持 `--selftest`（单配置往返）、`--sweep`（40 格扫描）、`--shot --dumpui` 与 `--resizecheck --dumpui`（布局与锚点验证）。
+
+## 项目状态与边界
+
+- **核心能力**：✅ CELT-only 编码/解码、Ogg Opus 文件与流读写、WAV/raw PCM 辅助函数均已完成并通过测试。
+- **编译器验证**：✅ FPC 3.2.2 Win64 与 Delphi 13 `dcc64` Win64 库测试均为 **1369 passed, 0 failed**；Delphi 13 `dcc32` 库单元编译通过。
+- **演示工程**：✅ 1 个 Lazarus 演示台 `demo\OpusStudio`，由 `demo\pmmake.pms` 管理；Release / Debug 均构建通过，`--selftest` 均退出 0，`--sweep` 为 38 passed / 0 failed / 2 skipped，`--resizecheck --dumpui` 布局检查通过。
+- **跨平台**：⚠️ 目前只在 Windows x64 上实测了 FPC 与 Delphi；Win32、Linux、FreeBSD、macOS、ARM64 等目标需自行验证。仅支持小端目标，大端目标在 FPC 下会编译期拒绝。
+- **能力边界**：不是完整 libopus——没有 SILK / hybrid、没有 8/12/16/24 kHz 模式、不生成 VBR/CVBR/DTX、编码策略为简化固定长块且不与 libopus 位精确一致；Ogg 仅支持 mapping family 0（mono/stereo）与顺序读取，不支持随机 seek、chained stream 或多路复用；不包含播放器、音频设备、重采样、网络流协议、C ABI/FFI 或预编译 DLL。仓库当前没有 `.dpr`，因此尚未生成 `.dproj`。
+
+## 许可证
+
+- 原有封装、Demo 与文档：**MIT** —— 可自由使用、修改、分发与商用，保留版权与许可声明即可，详见 [`LICENSE`](LICENSE)。
+- libopus 1.5.2 派生代码与数据表：**BSD-3-Clause** —— 须保留版权声明、条款与免责声明，且不得暗示官方背书，详见 [`LICENSE.libopus`](LICENSE.libopus)。
+
+## 关于作者
+
+老张（GitHub：PassByYou888）
+
+Z 系基础库与工具链的作者。做这个项目是为了让只想解决 Opus 编码问题的人，不必拖着整个 Z 体系走。
+
+欢迎提 Issue、PR 或直接拿去集成。采用前请务必自行编译并验证你的实际场景。
+
+2026，按个人需要持续维护；不承诺产品级 SLA。
