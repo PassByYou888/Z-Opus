@@ -1,0 +1,194 @@
+# Z-Opus
+
+> Z-Opus is a standalone pure-Pascal Opus codec and Ogg Opus container library. It implements the CELT-only subset of RFC 6716 (48 kHz, mono/stereo, 2.5/5/10/20 ms) plus RFC 7845 `.opus` reading and writing through `TStream`, with zero external dependencies and verified FPC 3.2.2 and Delphi 13 builds.
+>
+> Z-Opus 是一个独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库，提供 RFC 6716 CELT 子集、RFC 7845 `.opus` 读写、流式接口与 WAV/raw PCM 辅助函数，仅依赖标准 RTL，兼容 FPC 与 Delphi。
+
+This file is the LLM/agent index for the repository. It records verified capabilities, public APIs, source layout and limits. Read `README_en.md` for the public overview and the `src/*.pas` interface sections for exact signatures.
+
+## Key facts
+
+- Repository: https://github.com/PassByYou888/Z-Opus
+- Library/version tag: `1.5.2-pascal-1.0` (`OPUS_VERSION` in `src/Opus.Types.pas`; vendor string `Z-Opus 1.5.2-pascal-1.0` in `src/Opus.Ogg.pas`)
+- Licenses: **MIT** for original wrapper, Ogg container, demos and docs (`LICENSE`); **BSD-3-Clause** for the CELT units and data tables derived from libopus 1.5.2 (`LICENSE.libopus`). Both apply; see “License and patents”.
+- Language: Object Pascal (Delphi mode under FPC). Public units plus internal CELT units and `.inc` data tables under `src/`.
+- Dependencies: standard RTL only — `System`, `SysUtils`, `Classes`, `Math`. No CELT/libopus DLL, no C library, no Z framework dependency.
+- Verified toolchains: FPC 3.2.2 Win64 and Delphi 13 `dcc64` Win64; Delphi 13 `dcc32` library-unit compile passes. Only Windows x64 has been tested.
+- Platform constraint: little-endian only; FPC rejects big-endian targets at compile time.
+- Primary entry units: `src/Opus.Types.pas`, `src/Opus.pas`, `src/Opus.Ogg.pas`.
+- Integration: add `src/` to the project search path; copy the whole `src/` directory, including all `.inc` tables. Do not separate `.pas` units from their `.inc` files.
+
+## What it provides
+
+- **CELT-only Opus codec (RFC 6716)**: Opus TOC configs 16–31, fixed 48 kHz, mono/stereo, frame sizes 2.5/5/10/20 ms (120/240/480/960 samples per channel at 48 kHz). SILK and hybrid packets are reported as unsupported.
+- **Encoder and decoder classes**: `TOpusEncoder` encodes one frame of interleaved float32 PCM into one Opus packet; `TOpusDecoder` decodes one Opus packet to interleaved float32 PCM and provides packet-loss concealment via `DecodeLost`.
+- **Ogg Opus container (RFC 7845)**: `.opus` reading and writing with `OpusHead`, `OpusTags`, Ogg page framing, CRC-32, granule positions, pre-skip, EOS end trim and `OpusHead.OutputGain`.
+- **Stream-first API**: Ogg reader/writer operate on caller-owned `TStream`; WAV 16-bit PCM and raw float32 helpers come in `TStream` and `TFileStream` wrapper pairs.
+- **Hierarchical access**: use high-level single-call helpers for files/streams, `TOpusOggWriter` / `TOpusOggReader` for incremental Ogg I/O, or `TOpusEncoder` / `TOpusDecoder` for raw packet work.
+- **Zero framework baggage**: extracted from the original Z.Opus component into a standalone component; no Z units, no external DLLs. Designed to reduce integration cost and LLM token overhead.
+
+## When to use it
+
+- Desktop tools, server components, command-line tools or cross-platform projects that need Opus packet encoding/decoding or `.opus` read/write.
+- Projects that cannot pull in libopus, FFmpeg or a larger audio framework, or want pure source with FPC/Delphi dual-compiler support.
+- Learning CELT bitstream handling, Ogg Opus framing or pure Pascal codec structure.
+- Acting as the Opus layer under a larger media stack such as Z-MediaKit, MiniAudioPortPascal or FFmpeg.
+
+## When not to use it
+
+- Need full libopus behavior: no SILK, no hybrid mode, no 8/12/16/24 kHz output modes, no VBR/CVBR/DTX bitrate modes.
+- Need bit-exact libopus output: the encoder uses a simplified fixed long-block strategy and is not bit-identical to libopus.
+- Need Ogg mapping family other than 0 (mono/stereo), random seeking, chained streams or multiplexed logical streams.
+- Need playback, audio devices, capture, resampling, RTP/WebRTC/network protocols, C ABI/FFI, prebuilt DLLs, or container muxing beyond Ogg Opus.
+
+## Quick start
+
+Minimal encode/decode (from README; `InPcm` is the input float array, `Packet` is a `TByteArray`):
+
+```pascal
+uses
+  Opus.Types, Opus, Opus.Ogg;
+
+Enc := TOpusEncoder.Create(48000, 2, 64000); // 48 kHz, stereo, 64 kbps
+Enc.FrameSamples := 960;                     // 20 ms; also 120 / 240 / 480
+PacketLen := Enc.Encode(InPcm, Packet);
+Got := Dec.Decode(@Packet[0], PacketLen, OutPcm);
+```
+
+Single-call Ogg Opus file helpers:
+
+```pascal
+uses
+  Opus.Types, Opus, Opus.Ogg;
+
+// Encode interleaved 48 kHz float PCM to a standard .opus file
+SaveOggOpusFile('output.opus', PCM, Channels, 64000);
+
+// Decode a .opus file to interleaved 48 kHz float PCM
+LoadOggOpusFile('output.opus', PCM, SampleRate, Channels);
+
+// Or convert directly to 16-bit WAV
+DecodeOggOpusToWavFile('output.opus', 'decoded.wav');
+```
+
+## Public API map
+
+### Core codec — `src/Opus.Types.pas` and `src/Opus.pas`
+
+- `TPcmArray = TSingleArray = array of Single`; interleaved float PCM, values in `[-1, 1]`.
+- `TOpusEncoder.Create(AFs, AChannels, ABitrate: LongInt; ABandwidth: LongInt = OPUS_BANDWIDTH_FULLBAND)`; `Fs` must be 48000, channels 1 or 2; invalid settings raise `EOpusException`.
+- `TOpusEncoder.FrameSamples`: 120, 240, 480 or 960 samples per channel (2.5/5/10/20 ms).
+- `TOpusEncoder.Encode(const pcm: TPcmArray; var packet: TByteArray): LongInt` returns packet length in bytes or a negative `OPUS_*` error code.
+- `TOpusEncoder.Reset` resets encoder state.
+- `TOpusDecoder.Create(AFs, AChannels: LongInt)`: `Fs` must be 48000, channels 1 or 2.
+- `TOpusDecoder.Decode(const Packet: PByte; len: LongInt; var pcm: TPcmArray): LongInt` returns samples per channel, or a negative `OPUS_*` error code.
+- `TOpusDecoder.DecodeLost(FrameSize: LongInt; var pcm: TPcmArray): LongInt` conceals a lost packet.
+- `OpusPacketParse(...)` parses RFC 6716 section 3.2 packet framing into TOC, frame pointers, sizes, count and payload offset.
+- `OpusSamplesPerFrame(toc: Byte; Fs: LongInt): LongInt`.
+- Error/result constants: `OPUS_OK = 0`, `OPUS_BAD_ARG = -1`, `OPUS_BUFFER_TOO_SMALL = -2`, `OPUS_INTERNAL_ERROR = -3`, `OPUS_INVALID_PACKET = -4`, `OPUS_UNIMPLEMENTED = -5`, `OPUS_INVALID_STATE = -6`, `OPUS_ALLOC_FAIL = -7`.
+- Bandwidth constants: `OPUS_BANDWIDTH_NARROWBAND` (1101), `MEDIUMBAND` (1102), `WIDEBAND` (1103), `SUPERWIDEBAND` (1104), `FULLBAND` (1105). Application constants `OPUS_APPLICATION_VOIP/AUDIO/RESTRICTED_LOWDELAY` are defined for compatibility; the encoder uses the CELT-only path.
+
+### Ogg Opus container — `src/Opus.Ogg.pas`
+
+- Constants: `OPUS_OGG_DEFAULT_PRE_SKIP = 120`, `OPUS_OGG_MAX_PACKET = 1275`, `OPUS_OGG_VENDOR = 'Z-Opus 1.5.2-pascal-1.0'`, `OPUS_OGG_SERIAL = $4F505553`.
+- Types: `TOpusOggHead`, `TOpusOggComments`, `TOpusOggPage`, `TOggBytes`, `TOggBytesArray`.
+- **Writer**: `TOpusOggWriter.Create(AStream: TStream; AChannels, AInputSampleRate, APreSkip: LongInt; ASerial: LongWord = OPUS_OGG_SERIAL)`. Constructor writes `OpusHead` and `OpusTags` pages; `WritePacket(const Packet: PByte; Len: LongInt; ASamples: LongInt = -1): Boolean` appends a complete Opus packet; `Finish(AFinalGranule: Int64 = -1): Boolean` flushes and writes EOS. Properties: `HeaderOk`, `Finished`, `Channels`, `PreSkip`, `Serial`, `TotalSamples`.
+- **Reader**: `TOpusOggReader.Create(AStream: TStream; AOwnsStream: Boolean = False)`. `ReadHeaders`, `ReadNextPacket(out Packet: TOggBytes)`, `DecodeNextPacket(var PCM: TPcmArray): LongInt`, `DecodeAll(var PCM: TPcmArray; out TotalFrames: Int64): Boolean`. Reader applies pre-skip, output gain and EOS trimming; reassembles packets spanning pages and checks page CRCs.
+- **Reader properties**: `Head`, `Tags`, `Channels`, `PreSkip`, `InputSampleRate`, `OutputGain`, `Serial`, `LastError`, `StreamEOF`, `EOSSeen`.
+- **High-level stream helpers**:
+  - `OggOpusEncodeStream(const PCM: TPcmArray; Channels, Bitrate: LongInt; Dest: TStream; FrameSamples: LongInt = 960; PreSkip: LongInt = OPUS_OGG_DEFAULT_PRE_SKIP): Boolean`
+  - `OggOpusDecodeStream(Src: TStream; out PCM: TPcmArray; out SampleRate, Channels: LongInt): Boolean`
+- **High-level file helpers**:
+  - `SaveOggOpusFile(const FileName: string; const PCM: TPcmArray; Channels, Bitrate: LongInt; FrameSamples: LongInt = 960; PreSkip: LongInt = OPUS_OGG_DEFAULT_PRE_SKIP): Boolean`
+  - `LoadOggOpusFile(const FileName: string; out PCM: TPcmArray; out SampleRate, Channels: LongInt): Boolean`
+  - `DecodeOggOpusToWavStream(Src, Dst: TStream): Boolean`
+  - `DecodeOggOpusToWavFile(const OpusFile, WavFile: string): Boolean`
+- **Low-level helpers**: `OggOpusCrc32`, `OggOpusParseHead`, `OggOpusParseTags`.
+
+### WAV and raw PCM helpers — `src/Opus.pas`
+
+- WAV to float PCM: `LoadWavStream(Stream; out SampleRate, Channels; var Samples)`, `LoadWavFile(...)`.
+- Float PCM to 16-bit WAV: `SaveWavPcm16Stream(Stream; SampleRate, Channels; const Samples)`, `SaveWavPcm16File(...)`.
+- Raw interleaved float32: `SaveRawF32Stream`, `LoadRawF32Stream`, `SaveRawF32File`, `LoadRawF32File`.
+- Samples are interleaved 48 kHz floats in `[-1, 1]`; stream routines read from the stream's current position to its end or write at the current position.
+
+### Internal CELT units and tables — `src/`
+
+| Path | Role |
+|---|---|
+| `Opus.CeltEncoder.pas`, `Opus.CeltDecoder.pas` | CELT encoder/decoder core. |
+| `Opus.Bands.pas` + `Opus.BandsData.inc`, `Opus.BandData.inc` | Band layout and static data. |
+| `Opus.Cwrs.pas` + `Opus.CwrsData.inc` | CWRS enumeration/coding tables. |
+| `Opus.EntCode.pas` | Range/entropy coder. |
+| `Opus.FFT.pas`, `Opus.Mdct.pas` | FFT and MDCT/IMDCT kernels. |
+| `Opus.QuantBands.pas` + `Opus.QuantData.inc` | Band quantization. |
+| `Opus.Rate.pas` + `Opus.RateData.inc` | Rate control and allocation data. |
+| `Opus.Tables.pas`, `Opus.ModeData.inc` | Static mode tables. |
+| `Opus.VQ.pas` | Vector quantization helpers. |
+| `Opus.Define.inc` | Compiler switches and FPC/Delphi configuration; rejects big-endian FPC targets. |
+
+These internals are not the stable public surface; prefer `Opus.Types.pas`, `Opus.pas` and `Opus.Ogg.pas`. The CELT units and generated tables derived from libopus 1.5.2 carry BSD-3-Clause terms.
+
+## Repository index
+
+| Path | What to read it for |
+|---|---|
+| `README.md` | Chinese overview, usage, scope, status and license details. |
+| `README_en.md` | English overview, usage, scope, status and license details. |
+| `src/Opus.Types.pas` | Constants, error codes, float sample types and numeric helpers. |
+| `src/Opus.pas` | Encoder/decoder facade, packet parser and WAV/raw helpers. |
+| `src/Opus.Ogg.pas` | Ogg Opus writer/reader and high-level `.opus` helpers. |
+| `demo/pmmake.pms` | Demo project discovery and build configuration. |
+| `demo/OpusStudio/` | Lazarus LCL demo `OpusStudio` (`.lpr`, `.pas`, `.lfm`, `.lpi`). |
+| `demo/OpusDemoCommon.pas` | Shared demo helpers. |
+| `LICENSE` | MIT license for original wrapper, demo and docs. |
+| `LICENSE.libopus` | BSD-3-Clause terms, copyright notices and patent links for libopus-derived code. |
+| `llms.txt` | This LLM-oriented index. |
+
+## Build and demos
+
+`pmmake` comes from Z-PasMake: https://github.com/PassByYou888/Z-PasMake
+
+```text
+pmmake demo\pmmake.pms                        # generate/correct project files
+pmmake demo\pmmake.pms --build --mode=Release # generate and build Release with lazbuild
+pmmake demo\pmmake.pms --build --mode=Debug --rebuild
+lazbuild demo\OpusStudio\OpusStudio.lpi       # direct lazbuild build
+```
+
+- `demo/pmmake.pms` uses `discover`, automatically managing `.lpi` / `.dproj` with relative paths; `emitpaths = off` keeps Delphi projects free of `DCC_UnitSearchPath`.
+- The repository currently has only the Lazarus `.lpr` project `demo/OpusStudio/OpusStudio.lpr`, so pmmake generates `OpusStudio.lpi`; no `.dproj` exists yet. If a `.dpr` is added later, pmmake will generate its `.dproj`.
+- Output executable: `demo/Binary/OpusStudio.exe`; compiler intermediates: `demo/Temp/dcu/OpusStudio`.
+- Demo `OpusStudio` is a Lazarus form-based codec studio: synthesized 48 kHz test signal, packet round trip, standard Ogg Opus round trip, log and screenshot outputs.
+- Demo switches: `--selftest` (single-configuration round trip), `--sweep` (40-cell sweep), `--shot --dumpui`, `--resizecheck --dumpui` (layout and anchor verification).
+
+## Verification and limits
+
+- Library tests: documented **1369 passed / 0 failed** under FPC 3.2.2 Win64 and Delphi 13 `dcc64` Win64; Delphi 13 `dcc32` library-unit compile passes.
+- Demo: Release and Debug builds pass; `--selftest` exits 0; `--sweep` reports 38 passed / 0 failed / 2 skipped; `--resizecheck --dumpui` layout check passes.
+- Codec scope: CELT-only RFC 6716 configs 16–31; 48 kHz only; mono/stereo only; 2.5/5/10/20 ms frames. Not a complete libopus: no SILK, no hybrid, no 8/12/16/24 kHz modes, no VBR/CVBR/DTX, simplified fixed long-block encoding, not bit-exact to libopus.
+- Ogg scope: RFC 7845 Ogg Opus mapping family 0 only, sequential read, no seek, no chained streams, no multiplexing. `OpusHead.OutputGain` is honored during decoding.
+- Platform scope: only Windows x64 tested with FPC and Delphi; Win32, Linux, FreeBSD, macOS, ARM64 etc. require own validation; only little-endian targets are supported.
+- No player, audio device, resampling, network/RTP stack, C ABI/FFI export or prebuilt DLL.
+- Check the actual `src/*.pas` interface before calling a routine not listed here.
+
+## License and patents
+
+- **MIT** (`LICENSE`): original wrapper, Ogg container implementation, demos and documentation; Copyright (c) 2026 老张. Retain copyright and license notices.
+- **BSD-3-Clause** (`LICENSE.libopus`): CELT units explicitly marked as libopus 1.5.2 ports and the data tables generated from them. Redistributions in source or binary must retain copyright notices, conditions and disclaimer; must not imply endorsement by Internet Society, IETF, IETF Trust or contributors.
+- Opus is designed as a royalty-free open standard. The README points to https://opus-codec.org/license/ and the IETF IPR links in `LICENSE.libopus`; patent status is territorial and time-limited, so large commercial distribution, hardware embedding or patent-active markets need your own search or legal advice. This is not legal advice.
+- Z-Opus is an independent implementation and is not certified, sponsored or endorsed by Xiph.Org, IETF, Mozilla, libopus or any standards body.
+
+## Related projects
+
+- Z-MP3 — pure Pascal MP3 encoder/decoder: https://github.com/PassByYou888/Z-MP3
+- Z-Flac — pure Pascal native FLAC encoder/decoder: https://github.com/PassByYou888/Z-Flac
+- Z-AAC — pure Pascal AAC-LC encoder/decoder with ADTS and M4A: https://github.com/PassByYou888/Z-AAC
+- Z-PasMake / pmmake — Pascal project generator and builder: https://github.com/PassByYou888/Z-PasMake
+- Larger stacks: Z-MediaKit https://github.com/PassByYou888/Z-MediaKit , MiniAudioPortPascal https://github.com/PassByYou888/MiniAudioPortPascal , FFmpeg https://ffmpeg.org/
+
+## Keywords / aliases
+
+English: Z-Opus, ZOPUS, pure Pascal Opus, CELT, CELT-only, RFC 6716, RFC 7845, Ogg Opus, OpusHead, OpusTags, Opus encoder, Opus decoder, packet loss concealment, DecodeLost, pre-skip, EOS trim, output gain, TStream, WAV, raw float32, Object Pascal, Delphi, Free Pascal, FPC, Lazarus, libopus port, BSD-3-Clause, MIT, no DLL, zero dependencies.
+
+中文：Z-Opus、纯 Pascal Opus、CELT、CELT-only、RFC 6716、RFC 7845、Ogg Opus、OpusHead、OpusTags、Opus 编码器、Opus 解码器、丢包补偿、DecodeLost、pre-skip、EOS 裁剪、输出增益、流接口、WAV、raw PCM、Object Pascal、Delphi、Free Pascal、FPC、Lazarus、libopus 移植、BSD-3-Clause、MIT、无外部 DLL、零依赖。
