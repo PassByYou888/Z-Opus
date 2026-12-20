@@ -63,6 +63,7 @@ demo/                Pascal Make script and Lazarus demo
   pmmake.pms         project-generation script (discover; manages .lpi / .dproj)
   OpusDemoCommon.pas shared demo helpers
   OpusStudio/        proper LCL form project (.lpr + .pas + .lfm + .lpi)
+  screenshots/       1 quality-50 JPG UI screenshot (shown at the end of the root README)
 README.md            Chinese documentation
 README_en.md         English documentation
 LICENSE              MIT licence (original wrapper, demo and documentation)
@@ -117,3 +118,14 @@ Author of the Z base libraries and toolchain. This project exists so that people
 Issues, PRs and direct integration are welcome. Please compile and verify it against your actual use case before adopting it.
 
 2026, maintained on a personal as-needed basis; no product-grade SLA is promised.
+
+
+---
+
+## All demo screenshots
+
+This screenshot comes from the bundled Lazarus demo `demo\OpusStudio`. It was converted to quality-50 JPG with the MemoryRaster library and stored under `demo\screenshots\`.
+
+**_990_Opus_Studio**: Opus CELT Codec Studio; choose channels, frame size and bitrate, run an encode-to-decode round trip, save packets and inspect the measured result.
+
+![](demo/screenshots/_990_Opus_Studio.jpg)
