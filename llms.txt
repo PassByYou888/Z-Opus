@@ -162,6 +162,8 @@ lazbuild demo\OpusStudio\OpusStudio.lpi       # direct lazbuild build
 - Demo `OpusStudio` is a Lazarus form-based codec studio: synthesized 48 kHz test signal, packet round trip, standard Ogg Opus round trip, log and screenshot outputs.
 - Demo switches: `--selftest` (single-configuration round trip), `--sweep` (40-cell sweep), `--shot --dumpui`, `--resizecheck --dumpui` (layout and anchor verification).
 
+- Demo screenshot: 1 quality-50 JPG in `demo/screenshots/_990_Opus_Studio.jpg` is embedded with a caption at the end of `README.md` and `README_en.md`.
+
 ## Verification and limits
 
 - Library tests: documented **1369 passed / 0 failed** under FPC 3.2.2 Win64 and Delphi 13 `dcc64` Win64; Delphi 13 `dcc32` library-unit compile passes.
