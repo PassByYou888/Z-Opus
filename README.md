@@ -63,6 +63,7 @@ demo/                Pascal Make 脚本与 Lazarus 演示台
   pmmake.pms         工程生成脚本（discover，自动管理 .lpi / .dproj）
   OpusDemoCommon.pas 演示公共辅助
   OpusStudio/        LCL 正规窗体工程（.lpr + .pas + .lfm + .lpi）
+  screenshots/       1 张 q50 JPG 界面截图（首页 README 末尾直接展示）
 README.md            中文说明
 README_en.md         英文说明
 LICENSE              MIT 许可证（原有封装、Demo 与文档）
@@ -117,3 +118,14 @@ Z 系基础库与工具链的作者。做这个项目是为了让只想解决 Op
 欢迎提 Issue、PR 或直接拿去集成。采用前请务必自行编译并验证你的实际场景。
 
 2026，按个人需要持续维护；不承诺产品级 SLA。
+
+
+---
+
+## 全部 Demo 界面截图
+
+以下截图来自仓库自带的 Lazarus 演示台 `demo\OpusStudio`，已用 MemoryRaster 光栅库转为质量 50 的 JPG，保存在 `demo\screenshots\`。
+
+**_990_Opus_Studio**：Opus CELT Codec Studio，选择声道、帧长与码率后执行编码→解码往返，保存数据包并显示测量结果。
+
+![](demo/screenshots/_990_Opus_Studio.jpg)
