@@ -25,6 +25,16 @@ If you also need container handling, playback, capture, streaming, multiple code
 
 Z-Opus was originally the `Z.Opus.*` component in the Z ecosystem, tightly bound to base-library infrastructure such as `Z.Define.inc`, `Z.Core` and `TCore_Stream`. After Pascal Unit Rewrite renaming and source-level extraction, it is now a small independent project that can be freely copied, modified, distributed and integrated into any FPC / Delphi project without depending on or introducing any Z-ecosystem unit.
 
+## Related projects: the Z audio family
+
+The Z audio family consists of four **basic audio support libraries** (Z-MP3, Z-AAC, Z-Flac, Z-Opus) and one **application framework** (MiniAudioPortPascal). The four codec components have **no code dependency on each other**: each is a zero-dependency standalone repository that can be used on its own, yet they belong to one technical whole. MiniAudioPortPascal is the **application framework** that gathers the MP3 / AAC / FLAC / Opus codec libraries together with the MiniAudio engine, playback/capture, mixing and spatial audio into a ready-to-use application-level audio framework. This repository (Z-Opus) is one of those **basic audio support libraries**, handling a single audio format as the underlying codec component inside MiniAudioPortPascal.
+
+- **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** — application-level Pascal audio framework that gathers the four basic MP3 / AAC / FLAC / Opus codec libraries with the MiniAudio engine into one unified `MA.*` audio stack.
+- **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** — standalone pure-Pascal MP3 codec library (MPEG-1 Layer III encoder + decoder with WAV / ID3 / Xing-LAME support).
+- **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** — standalone pure-Pascal AAC-LC codec library (ADTS / M4A / WAV I/O).
+- **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** — standalone pure-Pascal native FLAC codec library.
+- **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** (this repository) — standalone pure-Pascal Opus (CELT-only) and Ogg Opus codec library.
+
 ## Algorithm, copyright and patent notice
 
 > This section is not legal advice. Consult a qualified lawyer for your jurisdiction before commercial use.
