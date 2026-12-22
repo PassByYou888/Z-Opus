@@ -6,6 +6,8 @@
 
 **一个独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库，只依赖标准 RTL，兼容 FPC 3.2.2 与 Delphi 13（Windows x64 已验证），采用 MIT + BSD-3-Clause 许可。**
 
+---
+
 ## 这个仓库有什么用
 
 - **纯 Pascal 的 CELT-only 编解码**：实现 RFC 6716 的 CELT 子集（config 16–31、固定 48 kHz、mono/stereo、2.5/5/10/20 ms），提供 `TOpusEncoder` / `TOpusDecoder`，可直接编码、解码 Opus 数据包。
@@ -23,28 +25,13 @@
 
 如果还需要容器封装、播放、采集、推流、多编解码器或业务能力，本仓库不承担这些职责，应选择更完整的体系，例如 **Z 系 MediaKit**（<https://github.com/PassByYou888/Z-MediaKit>）、**MiniAudio 的 Pascal 移植**（<https://github.com/PassByYou888/MiniAudioPortPascal>）或 **FFmpeg**（<https://ffmpeg.org/>）。Z-Opus 也可以作为这些体系底层的轻量 Opus 基础组件使用。
 
+---
+
 ## 独立组件说明
 
 Z-Opus 原本是 Z 系中深度绑定基础库的 `Z.Opus.*` 组件，使用 `Z.Define.inc`、`Z.Core`、`TCore_Stream` 等框架基础设施。经过 Pascal Unit Rewrite 改名与源码级剥离后，它成为一个独立小项目，可以直接复制、修改、分发并集成到任意 FPC / Delphi 工程中，不依赖也不再引入 Z 体系的任何单元。
 
-## 相关项目：Z 系音视频技术体系
-
-Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库**和**基础音频支持库**组成。各仓库之间**没有强制代码依赖**，都能单独复制使用；但在技术体系上它们同属一个整体，由上层应用框架把编解码库集结成一套完整的纯 Pascal 媒体栈。
-
-- **音视频应用框架（上层，集结编解码库）**
-  - **[Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
-  - **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
-- **基础视频支持库（视频编解码，独立仓库）**
-  - **[Z-H264](https://github.com/PassByYou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
-  - **[Z-H265](https://github.com/PassByYou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
-- **基础音频支持库（音频编解码，四个库互不依赖）**
-  - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
-  - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
-  - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
-  - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
-- **构建工具**：**[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
-
-**本仓库在体系中的位置**：本仓库（Z-Opus）是**基础音频支持库**，只解决一种音频格式的编解码；四个基础音频库之间互不依赖。把它们集结成应用级音频框架的是 [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)；把音频编解码与视频（[Z-H264](https://github.com/PassByYou888/Z-H264)、[Z-H265](https://github.com/PassByYou888/Z-H265)）连同 MP4 / MKV / FLAC 容器封装、播放与 RTSP / RTMP 推拉流连成一体的是 [Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)（其 `dep/` 中以 `Z.MP3.*` / `Z.AAC.*` / `Z.FLAC.*` / `Z.Opus.*` 形态带入这些音频编解码单元）。
+---
 
 ## 算法、著作权与专利说明
 
@@ -56,6 +43,8 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 - **专利**：Opus 设计为免版税开放标准；官方许可说明指出，覆盖 Opus 所需的相关专利由 Xiph.Org、Microsoft、Broadcom 等以开放源码兼容、免版税的条款提供，许可自动授予，并带有防御性终止条件（对 Opus 使用者发起专利诉讼可能导致相关许可终止），详见 <https://opus-codec.org/license/> 与 [`LICENSE.libopus`](LICENSE.libopus) 中的 IETF IPR 链接。专利具有地域性和时效性，作者无法对任何国家或地区的专利状况作保证；计划大规模商业分发、硬件嵌入或进入专利活跃市场时，请自行检索专利或寻求法律意见。
 - **名称与标识**：`Z-Opus` 用于表明这是一个独立实现，不代表 Xiph.Org、IETF、Mozilla、libopus 或任何标准组织的官方认证、赞助或背书，请勿以官方实现的名义宣传。
 - **无担保**：本项目按“现状”提供，不提供任何明示或暗示担保，使用风险由使用者自行承担，详见 [`LICENSE`](LICENSE)。
+
+---
 
 ## 仓库结构与使用
 
@@ -98,6 +87,8 @@ lazbuild demo\OpusStudio\OpusStudio.lpi       # 直接用 lazbuild 构建演示�
 
 可执行文件输出到 `demo\Binary\OpusStudio.exe`，中间文件输出到 `demo\Temp\dcu\OpusStudio`。演示台支持 `--selftest`（单配置往返）、`--sweep`（40 格扫描）、`--shot --dumpui` 与 `--resizecheck --dumpui`（布局与锚点验证）。
 
+---
+
 ## 项目状态与边界
 
 - **核心能力**：✅ CELT-only 编码/解码、Ogg Opus 文件与流读写、WAV/raw PCM 辅助函数均已完成并通过测试。
@@ -106,31 +97,33 @@ lazbuild demo\OpusStudio\OpusStudio.lpi       # 直接用 lazbuild 构建演示�
 - **跨平台**：⚠️ 目前只在 Windows x64 上实测了 FPC 与 Delphi；Win32、Linux、FreeBSD、macOS、ARM64 等目标需自行验证。仅支持小端目标，大端目标在 FPC 下会编译期拒绝。
 - **能力边界**：不是完整 libopus——没有 SILK / hybrid、没有 8/12/16/24 kHz 模式、不生成 VBR/CVBR/DTX、编码策略为简化固定长块且不与 libopus 位精确一致；Ogg 仅支持 mapping family 0（mono/stereo）与顺序读取，不支持随机 seek、chained stream 或多路复用；不包含播放器、音频设备、重采样、网络流协议、C ABI/FFI 或预编译 DLL。仓库当前没有 `.dpr`，因此尚未生成 `.dproj`。
 
+---
+
 ## 许可证
 
 - 原有封装、Demo 与文档：**MIT** —— 可自由使用、修改、分发与商用，保留版权与许可声明即可，详见 [`LICENSE`](LICENSE)。
 - libopus 1.5.2 派生代码与数据表：**BSD-3-Clause** —— 须保留版权声明、条款与免责声明，且不得暗示官方背书，详见 [`LICENSE.libopus`](LICENSE.libopus)。
 
-## 关于作者
-
-老张（GitHub：PassByYou888）
-
-Z 系基础库与工具链的作者。做这个项目是为了让只想解决 Opus 编码问题的人，不必拖着整个 Z 体系走。
-
-欢迎提 Issue、PR 或直接拿去集成。采用前请务必自行编译并验证你的实际场景。
-
-2026，按个人需要持续维护；不承诺产品级 SLA。
-
-
 ---
 
-## 全部 Demo 界面截图
+## 相关项目：Z 系音视频技术体系
 
-以下截图来自仓库自带的 Lazarus 演示台 `demo\OpusStudio`，已用 MemoryRaster 光栅库转为质量 50 的 JPG，保存在 `demo\screenshots\`。
+Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库**和**基础音频支持库**组成。各仓库之间**没有强制代码依赖**，都能单独复制使用；但在技术体系上它们同属一个整体，由上层应用框架把编解码库集结成一套完整的纯 Pascal 媒体栈。
 
-**_990_Opus_Studio**：Opus CELT Codec Studio，选择声道、帧长与码率后执行编码→解码往返，保存数据包并显示测量结果。
+- **音视频应用框架（上层，集结编解码库）**
+  - **[Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)** —— 纯 Pascal 音视频容器、播放与流媒体框架：原生完成 MP4 / MKV / FLAC 的封装与解封装，调度 H.264 / H.265 视频编解码与 MP3 / AAC / FLAC / Opus 音频编解码（在 `dep/` 中以 `Z.*` 原名随库提供），支持 RTSP / RTMP 推流拉流和以音频为主时钟的原生播放器。
+  - **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** —— 应用级 Pascal 音频框架：把 MP3 / AAC / FLAC / Opus 四个基础音频编解码库（以 `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*` 形态）连同 MiniAudio 引擎、播放与采集、混音和空间音效集结为一套统一的 `MA.*` 音频栈。
+- **基础视频支持库（视频编解码，独立仓库）**
+  - **[Z-H264](https://github.com/PassByYou888/Z-H264)** —— 纯 Pascal H.264 Baseline 编解码库：Annex-B 裸流读写门面、片级并行多线程编码、多线程解码、Win64 x64 SIMD，GPL-3.0-or-later。
+  - **[Z-H265](https://github.com/PassByYou888/Z-H265)** —— 纯 Pascal H.265/HEVC 帧内 IRAP 编解码库：Annex-B 裸流读写门面、16x16 CTB 帧内编码与解码、片级并行多线程和帧级批解码、Win64 x64 SIMD，GPL-3.0-or-later。
+- **基础音频支持库（音频编解码，四个库互不依赖）**
+  - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** —— 独立的纯 Pascal MP3 编解码库（MPEG-1 Layer III 编码器 + 解码器，支持 WAV / ID3 / Xing-LAME）。
+  - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** —— 独立的纯 Pascal AAC-LC 编解码库（支持 ADTS / M4A / WAV 读写）。
+  - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** —— 独立的纯 Pascal 原生 FLAC 编解码库。
+  - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** —— 独立的纯 Pascal Opus（CELT-only）与 Ogg Opus 编解码库。
+- **构建工具**：**[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** —— 上述仓库的演示工程统一由 pmmake 生成与构建。
 
-![](demo/screenshots/_990_Opus_Studio.jpg)
+**本仓库在体系中的位置**：本仓库（Z-Opus）是**基础音频支持库**，只解决一种音频格式的编解码；四个基础音频库之间互不依赖。把它们集结成应用级音频框架的是 [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)；把音频编解码与视频（[Z-H264](https://github.com/PassByYou888/Z-H264)、[Z-H265](https://github.com/PassByYou888/Z-H265)）连同 MP4 / MKV / FLAC 容器封装、播放与 RTSP / RTMP 推拉流连成一体的是 [Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)（其 `dep/` 中以 `Z.MP3.*` / `Z.AAC.*` / `Z.FLAC.*` / `Z.Opus.*` 形态带入这些音频编解码单元）。
 
 ---
 
@@ -139,6 +132,8 @@ Z 系基础库与工具链的作者。做这个项目是为了让只想解决 Op
 按项目源码文件归类：
 
 - 音频编解码与语音体系（S16）
+
+---
 
 ## 代码量统计
 
@@ -161,3 +156,25 @@ Z 系基础库与工具链的作者。做这个项目是为了让只想解决 Op
 - DeepSeek（deepseek-v4-pro 白天价）：约 ¥36.93（$5.20）
 - Claude（Claude Sonnet 5.5/5.6）：约 ¥79.46（$11.19）
 - GPT（GPT-6.2 Sol）：约 ¥79.46（$11.19）
+
+---
+
+## 全部 Demo 界面截图
+
+以下截图来自仓库自带的 Lazarus 演示台 `demo\OpusStudio`，已用 MemoryRaster 光栅库转为质量 50 的 JPG，保存在 `demo\screenshots\`。
+
+**_990_Opus_Studio**：Opus CELT Codec Studio，选择声道、帧长与码率后执行编码→解码往返，保存数据包并显示测量结果。
+
+![](demo/screenshots/_990_Opus_Studio.jpg)
+
+---
+
+## 关于作者
+
+老张（GitHub：PassByYou888）
+
+Z 系基础库与工具链的作者。做这个项目是为了让只想解决 Opus 编码问题的人，不必拖着整个 Z 体系走。
+
+欢迎提 Issue、PR 或直接拿去集成。采用前请务必自行编译并验证你的实际场景。
+
+2026，按个人需要持续维护；不承诺产品级 SLA。

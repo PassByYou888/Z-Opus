@@ -6,6 +6,8 @@
 
 **A standalone pure-Pascal Opus (CELT-only) and Ogg Opus codec library that depends only on the standard RTL, works with FPC 3.2.2 and Delphi 13 (verified on Windows x64), and is released under MIT + BSD-3-Clause.**
 
+---
+
 ## What is this repository for?
 
 - **Pure-Pascal CELT-only encoding and decoding**: implements the RFC 6716 CELT subset (configs 16–31, fixed 48 kHz, mono/stereo, 2.5/5/10/20 ms) and exposes `TOpusEncoder` / `TOpusDecoder` for encoding and decoding Opus packets directly.
@@ -23,28 +25,13 @@
 
 If you also need container handling, playback, capture, streaming, multiple codecs or richer business features, this repository does not cover them. Choose a fuller stack such as **Z-MediaKit** (<https://github.com/PassByYou888/Z-MediaKit>), the **MiniAudio Pascal port** (<https://github.com/PassByYou888/MiniAudioPortPascal>) or **FFmpeg** (<https://ffmpeg.org/>). Z-Opus can also serve as a lightweight Opus building block underneath those stacks.
 
+---
+
 ## Standalone component
 
 Z-Opus was originally the `Z.Opus.*` component in the Z ecosystem, tightly bound to base-library infrastructure such as `Z.Define.inc`, `Z.Core` and `TCore_Stream`. After Pascal Unit Rewrite renaming and source-level extraction, it is now a small independent project that can be freely copied, modified, distributed and integrated into any FPC / Delphi project without depending on or introducing any Z-ecosystem unit.
 
-## Related projects: the Z audio/video technology family
-
-The Z audio/video family consists of **audio/video application frameworks**, **basic video support libraries** and **basic audio support libraries**. The repositories have **no mandatory code dependency** on each other and each can be used standalone, yet they belong to one technical whole: the upper-layer application frameworks gather the codec libraries into a complete pure-Pascal media stack.
-
-- **Audio/video application frameworks (upper layer, gathering the codec libraries)**
-  - **[Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)** — pure-Pascal audio/video container, playback and streaming framework: natively muxes and demuxes MP4 / MKV / FLAC, drives the H.264 / H.265 video codecs and the MP3 / AAC / FLAC / Opus audio codecs (shipped in its `dep/` under their original `Z.*` names), and provides RTSP/RTMP push and pull plus an audio-master A/V-synchronised native player.
-  - **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** — application-level Pascal audio framework: gathers the four basic audio codec libraries (as `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*`) with the MiniAudio engine, playback/capture, mixing and spatial audio into one unified `MA.*` audio stack.
-- **Basic video support libraries (video codecs, standalone repositories)**
-  - **[Z-H264](https://github.com/PassByYou888/Z-H264)** — pure-Pascal H.264 Baseline codec library: Annex-B stream Reader/Writer facade, slice-parallel multithreaded encoder, multithreaded decoder, Win64 x64 SIMD, GPL-3.0-or-later.
-  - **[Z-H265](https://github.com/PassByYou888/Z-H265)** — pure-Pascal H.265/HEVC intra-IRAP codec library: Annex-B stream Reader/Writer facade, 16x16-CTB intra encoder and decoder, slice-parallel multithreading and frame-batch decoding, Win64 x64 SIMD, GPL-3.0-or-later.
-- **Basic audio support libraries (audio codecs, mutually independent)**
-  - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** — standalone pure-Pascal MP3 codec library (MPEG-1 Layer III encoder + decoder with WAV / ID3 / Xing-LAME support).
-  - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** — standalone pure-Pascal AAC-LC codec library (ADTS / M4A / WAV I/O).
-  - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** — standalone pure-Pascal native FLAC codec library.
-  - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** — standalone pure-Pascal Opus (CELT-only) and Ogg Opus codec library.
-- **Build tool**: **[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** — generates and builds the demo projects of these repositories.
-
-**Where this repository fits**: this repository (Z-Opus) is a **basic audio support library** covering a single audio format; the four basic audio libraries do not depend on each other. [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal) is the application-level audio framework that gathers them; [Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit) joins the audio codecs with video ([Z-H264](https://github.com/PassByYou888/Z-H264), [Z-H265](https://github.com/PassByYou888/Z-H265)), MP4 / MKV / FLAC container muxing, playback and RTSP/RTMP streaming (its `dep/` carries these audio codec units under the `Z.MP3.*` / `Z.AAC.*` / `Z.FLAC.*` / `Z.Opus.*` names).
+---
 
 ## Algorithm, copyright and patent notice
 
@@ -56,6 +43,8 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 - **Patents**: Opus is designed as a royalty-free open standard. The official licence page states that the patents required for Opus are made available by Xiph.Org, Microsoft, Broadcom and others on open-source-compatible, royalty-free terms; the grants are automatic and include defensive termination (suing users of Opus may terminate the relevant patent licence). See <https://opus-codec.org/license/> and the IETF IPR links in [`LICENSE.libopus`](LICENSE.libopus). Patents are territorial and time-limited, so the author cannot guarantee the patent situation in any country or region; for large-scale commercial distribution, hardware embedding or patent-active markets, perform your own patent search or seek legal advice.
 - **Names and marks**: `Z-Opus` identifies this independent implementation and does not imply official certification, sponsorship or endorsement by Xiph.Org, IETF, Mozilla, libopus or any standards body. Do not promote it as an official implementation.
 - **No warranty**: this project is provided "as is", without express or implied warranties; use it at your own risk. See [`LICENSE`](LICENSE).
+
+---
 
 ## Repository layout and usage
 
@@ -98,6 +87,8 @@ lazbuild demo\OpusStudio\OpusStudio.lpi       # build the demo directly with laz
 
 The executable goes to `demo\Binary\OpusStudio.exe`; intermediates go to `demo\Temp\dcu\OpusStudio`. The demo supports `--selftest` (single-configuration round trip), `--sweep` (40-case scan), `--shot --dumpui` and `--resizecheck --dumpui` (layout and anchor verification).
 
+---
+
 ## Project status and boundaries
 
 - **Core capabilities**: ✅ CELT-only encode/decode, Ogg Opus file/stream I/O, and WAV/raw PCM helpers are complete and tested.
@@ -106,31 +97,33 @@ The executable goes to `demo\Binary\OpusStudio.exe`; intermediates go to `demo\T
 - **Cross-platform**: ⚠️ only Windows x64 has been measured with FPC and Delphi; Win32, Linux, FreeBSD, macOS and ARM64 targets need your own verification. Little-endian targets only; FPC big-endian targets are rejected at compile time.
 - **Limitations**: not full libopus — no SILK / hybrid, no 8/12/16/24 kHz modes, no VBR/CVBR/DTX, and the simplified fixed-long-block encoder policies are not bit-exact with libopus; Ogg supports mapping family 0 (mono/stereo) and sequential reading only, with no random seek, chained streams or multiplexing; no player, audio device, resampling, network streaming protocol, C ABI/FFI or prebuilt DLL. The repository has no `.dpr` yet, so no `.dproj` has been generated.
 
+---
+
 ## Licence
 
 - Original wrapper, demo and documentation: **MIT** — free to use, modify, distribute and sell; retain the copyright and licence notices. See [`LICENSE`](LICENSE).
 - libopus 1.5.2 derivative code and data tables: **BSD-3-Clause** — retain the copyright notice, conditions and disclaimer, and do not imply official endorsement. See [`LICENSE.libopus`](LICENSE.libopus).
 
-## About the author
-
-Lao Zhang (GitHub: PassByYou888)
-
-Author of the Z base libraries and toolchain. This project exists so that people who only need Opus encoding do not have to carry the whole Z ecosystem.
-
-Issues, PRs and direct integration are welcome. Please compile and verify it against your actual use case before adopting it.
-
-2026, maintained on a personal as-needed basis; no product-grade SLA is promised.
-
-
 ---
 
-## All demo screenshots
+## Related projects: the Z audio/video technology family
 
-This screenshot comes from the bundled Lazarus demo `demo\OpusStudio`. It was converted to quality-50 JPG with the MemoryRaster library and stored under `demo\screenshots\`.
+The Z audio/video family consists of **audio/video application frameworks**, **basic video support libraries** and **basic audio support libraries**. The repositories have **no mandatory code dependency** on each other and each can be used standalone, yet they belong to one technical whole: the upper-layer application frameworks gather the codec libraries into a complete pure-Pascal media stack.
 
-**_990_Opus_Studio**: Opus CELT Codec Studio; choose channels, frame size and bitrate, run an encode-to-decode round trip, save packets and inspect the measured result.
+- **Audio/video application frameworks (upper layer, gathering the codec libraries)**
+  - **[Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit)** — pure-Pascal audio/video container, playback and streaming framework: natively muxes and demuxes MP4 / MKV / FLAC, drives the H.264 / H.265 video codecs and the MP3 / AAC / FLAC / Opus audio codecs (shipped in its `dep/` under their original `Z.*` names), and provides RTSP/RTMP push and pull plus an audio-master A/V-synchronised native player.
+  - **[MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal)** — application-level Pascal audio framework: gathers the four basic audio codec libraries (as `MA.MP3.*` / `MA.AAC.*` / `MA.FLAC.*` / `MA.Opus.*`) with the MiniAudio engine, playback/capture, mixing and spatial audio into one unified `MA.*` audio stack.
+- **Basic video support libraries (video codecs, standalone repositories)**
+  - **[Z-H264](https://github.com/PassByYou888/Z-H264)** — pure-Pascal H.264 Baseline codec library: Annex-B stream Reader/Writer facade, slice-parallel multithreaded encoder, multithreaded decoder, Win64 x64 SIMD, GPL-3.0-or-later.
+  - **[Z-H265](https://github.com/PassByYou888/Z-H265)** — pure-Pascal H.265/HEVC intra-IRAP codec library: Annex-B stream Reader/Writer facade, 16x16-CTB intra encoder and decoder, slice-parallel multithreading and frame-batch decoding, Win64 x64 SIMD, GPL-3.0-or-later.
+- **Basic audio support libraries (audio codecs, mutually independent)**
+  - **[Z-MP3](https://github.com/PassByYou888/Z-MP3)** — standalone pure-Pascal MP3 codec library (MPEG-1 Layer III encoder + decoder with WAV / ID3 / Xing-LAME support).
+  - **[Z-AAC](https://github.com/PassByYou888/Z-AAC)** — standalone pure-Pascal AAC-LC codec library (ADTS / M4A / WAV I/O).
+  - **[Z-Flac](https://github.com/PassByYou888/Z-Flac)** — standalone pure-Pascal native FLAC codec library.
+  - **[Z-Opus](https://github.com/PassByYou888/Z-Opus)** — standalone pure-Pascal Opus (CELT-only) and Ogg Opus codec library.
+- **Build tool**: **[Z-PasMake / pmmake](https://github.com/PassByYou888/Z-PasMake)** — generates and builds the demo projects of these repositories.
 
-![](demo/screenshots/_990_Opus_Studio.jpg)
+**Where this repository fits**: this repository (Z-Opus) is a **basic audio support library** covering a single audio format; the four basic audio libraries do not depend on each other. [MiniAudioPortPascal](https://github.com/PassByYou888/MiniAudioPortPascal) is the application-level audio framework that gathers them; [Z-MediaKit](https://github.com/PassByYou888/Z-MediaKit) joins the audio codecs with video ([Z-H264](https://github.com/PassByYou888/Z-H264), [Z-H265](https://github.com/PassByYou888/Z-H265)), MP4 / MKV / FLAC container muxing, playback and RTSP/RTMP streaming (its `dep/` carries these audio codec units under the `Z.MP3.*` / `Z.AAC.*` / `Z.FLAC.*` / `Z.Opus.*` names).
 
 ---
 
@@ -139,6 +132,8 @@ This screenshot comes from the bundled Lazarus demo `demo\OpusStudio`. It was co
 Classified by source files:
 
 - Audio Codec & Speech (S16)
+
+---
 
 ## Code Statistics
 
@@ -161,3 +156,25 @@ Classified by source files:
 - DeepSeek (deepseek-v4-pro daytime): about ¥36.93 ($5.20)
 - Claude (Claude Sonnet 5.5/5.6): about ¥79.46 ($11.19)
 - GPT (GPT-6.2 Sol): about ¥79.46 ($11.19)
+
+---
+
+## All demo screenshots
+
+This screenshot comes from the bundled Lazarus demo `demo\OpusStudio`. It was converted to quality-50 JPG with the MemoryRaster library and stored under `demo\screenshots\`.
+
+**_990_Opus_Studio**: Opus CELT Codec Studio; choose channels, frame size and bitrate, run an encode-to-decode round trip, save packets and inspect the measured result.
+
+![](demo/screenshots/_990_Opus_Studio.jpg)
+
+---
+
+## About the author
+
+Lao Zhang (GitHub: PassByYou888)
+
+Author of the Z base libraries and toolchain. This project exists so that people who only need Opus encoding do not have to carry the whole Z ecosystem.
+
+Issues, PRs and direct integration are welcome. Please compile and verify it against your actual use case before adopting it.
+
+2026, maintained on a personal as-needed basis; no product-grade SLA is promised.
