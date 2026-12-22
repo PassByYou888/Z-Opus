@@ -129,3 +129,19 @@ This screenshot comes from the bundled Lazarus demo `demo\OpusStudio`. It was co
 **_990_Opus_Studio**: Opus CELT Codec Studio; choose channels, frame size and bitrate, run an encode-to-decode round trip, save packets and inspect the measured result.
 
 ![](demo/screenshots/_990_Opus_Studio.jpg)
+
+---
+
+## Technology Systems
+
+Classified by source files:
+
+- Audio Codec & Speech (S16)
+
+## Code Statistics
+
+- Code lines (non-empty, non-comment): 7,969
+- Physical lines: 9,148
+- Code files: 25
+- Language breakdown: Pascal 7,969 (100.0%)
+- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
