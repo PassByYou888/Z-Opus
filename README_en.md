@@ -2,7 +2,7 @@
 
 > **Development philosophy: human-centered, AI-assisted.** All of Lao Zhang's projects follow this principle: without AI, people can still competently take over and continue the existing development. For example, you can take a repository's code and carry on development completely independently of AI, relying on the source code, documentation and standard engineering workflows; AI is a force that accelerates development, not a barrier to taking over a project.
 
-> Chinese version: [README.md](README.md) / 中文版：[README.md](README.md)
+> Chinese version: [README.md](README.md) / Chinese version: [README.md](README.md)
 
 **A standalone pure-Pascal Opus (CELT-only) and Ogg Opus codec library that depends only on the standard RTL, works with FPC 3.2.2 and Delphi 13 (verified on Windows x64), and is released under MIT + BSD-3-Clause.**
 
