@@ -14,7 +14,11 @@
       <Title Value="Z-Opus CELT Codec Studio"/>
       <UseAppBundle Value="False"/>
       <ResourceType Value="none"/>
-    </General>
+      <Scaled Value="True"/>
+      <UseXPManifest Value="True"/>
+      <XPManifest>
+        <DpiAware Value="True/PM_V2"/>
+      </XPManifest></General>
     <BuildModes Count="2">
         <Item1 Name="Release" Default="True">
             <CompilerOptions>

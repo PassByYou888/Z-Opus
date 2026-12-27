@@ -21,6 +21,7 @@ uses
   Interfaces, Forms, SysUtils,
   OpusStudio_Frm in 'OpusStudio_Frm.pas' {OpusStudio_Form},
   OpusDemoCommon in '..\OpusDemoCommon.pas';
+{$R *.res}
 
 begin
   RequireDerivedFormResource := True;
